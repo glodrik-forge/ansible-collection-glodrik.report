@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+minor_changes:
+  - GitHub now offers issue forms for callback bugs, feature requests, questions, and feedback.
+...
