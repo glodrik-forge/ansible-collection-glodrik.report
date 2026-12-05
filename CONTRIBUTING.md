@@ -15,8 +15,14 @@ Before a contribution can be merged, its authors sign the
 copyright holder, René Koch. It lets the project offer the collection under other terms as well (a later license
 version, a commercial license) while every contribution stays available under the GPL.
 
-You sign once, for all Glodrik projects, in your first pull request: the check named **CLA** comments on it, and you
-post the sentence it gives. Details: [glodrik-forge/cla](https://github.com/glodrik-forge/cla).
+You sign once, for all Glodrik projects. When the **CLA** check asks you to sign, read the agreement it links to
+and post the signing sentence from its comment.
+
+If GitHub shows **CLA — Expected** and there are no signing instructions, post `recheck` as a new comment on the
+pull request. This asks the checker to run again and either confirm your existing signature or post the signing
+instructions. If the status stays **Expected**, open the repository's [CLA workflow
+runs](https://github.com/glodrik-forge/ansible-collection-glodrik.report/actions/workflows/cla.yml)
+and ask a maintainer to review the latest run. See the [CLA guide](https://github.com/glodrik-forge/cla) for details.
 
 ## Tests
 
