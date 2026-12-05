@@ -111,6 +111,12 @@ playbook continues. At the end, it waits up to `flush_timeout` seconds for outst
 is incomplete. Permanent errors such as a rejected token stop reporting with a warning. A Ctrl+C interruption is
 reported as an error when reachable. Glodrik marks a run as errored after ten minutes without contact.
 
+## :robot: AI attribution
+
+[AIA Primarily AI, New content, Human-initiated, Reviewed, Claude Opus 5.5, GPT-6.2 Sol v1.0](https://aiattribution.github.io/)
+
+This collection is written with AI. Human authors decide what is built, and review and approve every change.
+
 ## :handshake: Contributing and license
 
 Use the [issue chooser](https://github.com/glodrik-forge/ansible-collection-glodrik.report/issues/new/choose) to ask a
