@@ -74,6 +74,6 @@ Events are buffered and sent in the background, in batches. If Glodrik is slow o
 
 ## Contributing and license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and releases, and [SECURITY.md](SECURITY.md) for reporting
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute, and [SECURITY.md](SECURITY.md) for reporting
 security problems. The collection is under the GNU General Public License, version 3 or later
 ([LICENSE](LICENSE), `GPL-3.0-or-later`), as Ansible's plugins are.

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 ---
 # A release, run by hand with RELEASE_VERSION: writes the version and the changelog, commits and tags them,
-# builds the collection and makes the GitHub release with it (docs in CONTRIBUTING.md, "Releases").
+# builds the collection and makes the GitHub release with it.
 name: Release
 run-name: Release ${{ inputs.RELEASE_VERSION }}
 
