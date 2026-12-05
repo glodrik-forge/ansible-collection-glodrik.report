@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: GPL-3.0-or-later
+line-length = 120
+# ansible-core 2.15's controllers run Python 3.9 or later.
+target-version = "py39"
+extend-exclude = [".ansible", "tests/output"]
+
+[lint]
+select = ["E", "F", "I", "B", "S"]
+ignore = ["S603", "S607"]
+
+[lint.per-file-ignores]
+# Ansible plugins document themselves before their imports.
+"plugins/**" = ["E402"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"

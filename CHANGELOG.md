@@ -1,10 +1,25 @@
-# Changelog
+# glodrik\.report Release Notes
 
-## 1.0.1
+**Topics**
 
-- Stays quiet inside Glodrik's own jobs.
-- Works with ansible-core before and after 2.19.
+- <a href="#v1-0-1">v1\.0\.1</a>
+    - <a href="#bugfixes">Bugfixes</a>
+- <a href="#v1-0-0">v1\.0\.0</a>
+    - <a href="#major-changes">Major Changes</a>
 
-## 1.0.0
+<a id="v1-0-1"></a>
+## v1\.0\.1
 
-- First version: reports ansible-playbook runs to Glodrik.
+<a id="bugfixes"></a>
+### Bugfixes
+
+* Stays quiet inside Glodrik\'s own jobs\.
+* Works with ansible\-core before and after 2\.19\.
+
+<a id="v1-0-0"></a>
+## v1\.0\.0
+
+<a id="major-changes"></a>
+### Major Changes
+
+* First version \- reports ansible\-playbook runs to Glodrik\.

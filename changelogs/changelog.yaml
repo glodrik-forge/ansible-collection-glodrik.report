@@ -1,0 +1,14 @@
+---
+ancestor: null
+releases:
+  1.0.0:
+    changes:
+      major_changes:
+        - First version - reports ansible-playbook runs to Glodrik.
+    release_date: '2026-11-25'
+  1.0.1:
+    changes:
+      bugfixes:
+        - Stays quiet inside Glodrik's own jobs.
+        - Works with ansible-core before and after 2.19.
+    release_date: '2026-11-25'

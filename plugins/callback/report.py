@@ -36,7 +36,7 @@ options:
       - name: GLODRIK_REPORT_TOKEN
     type: str
   ca_file:
-    description: A CA certificate (PEM) Glodrik's certificate is signed by, besides the system's.
+    description: A CA certificate (PEM) Glodrik's certificate is signed by, trusted instead of the system's.
     env:
       - name: GLODRIK_REPORT_CA_FILE
     ini:
@@ -79,16 +79,16 @@ import json
 import os
 import queue
 import socket
-import ssl
 import subprocess
 import threading
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
 import uuid
 
 from ansible import context
+from ansible.module_utils.urls import ConnectionError as UrlError
+from ansible.module_utils.urls import open_url
 from ansible.plugins.callback import CallbackBase
 from ansible.release import __version__ as ANSIBLE_VERSION
 
@@ -131,7 +131,9 @@ def _git(directory):
 
     def run(*args):
         try:
-            out = subprocess.run(["git", "-C", directory, *args], capture_output=True, text=True, timeout=5)
+            out = subprocess.run(
+                ["git", "-C", directory, *args], capture_output=True, text=True, timeout=5, check=False
+            )
         except (OSError, subprocess.SubprocessError):
             return None
         return out.stdout.strip() if out.returncode == 0 else None
@@ -156,13 +158,33 @@ class _Stop(Exception):
     """Glodrik refused something for good (a wrong token, say): reporting stops."""
 
 
+def _safe(name):
+    """Wraps a callback method: any error turns reporting off with a warning, the playbook goes on."""
+
+    def wrap(method):
+        def inner(self, *args, **kwargs):
+            if self.disabled:
+                return None
+            try:
+                return method(self, *args, **kwargs)
+            except Exception as e:  # noqa: BLE001 - reporting must never break the playbook
+                self.disabled = True
+                self._display.warning(f"glodrik.report: stopped reporting ({name}: {type(e).__name__}: {e})")
+                return None
+
+        inner.__name__ = method.__name__
+        return inner
+
+    return wrap
+
+
 class Sender(threading.Thread):
     """Creates the run, sends the events in batches and finishes it, retrying while Glodrik is unreachable.
     The playbook never waits for it, except at its end (flush_timeout)."""
 
-    def __init__(self, url, token, ssl_context, timeout, start):
+    def __init__(self, url, token, tls, timeout, start):
         super().__init__(name="glodrik-report", daemon=True)
-        self.url, self.token, self.ssl, self.timeout, self.start_body = url, token, ssl_context, timeout, start
+        self.url, self.token, self.tls, self.timeout, self.start_body = url, token, tls, timeout, start
         self.events = queue.Queue(maxsize=MAX_QUEUED)
         self.finish_body = None
         self.finishing = threading.Event()
@@ -187,18 +209,17 @@ class Sender(threading.Thread):
         data = json.dumps(body).encode()
         wait = 1.0
         while True:
-            req = urllib.request.Request(  # noqa: S310
-                self.url + path,
-                data=data,
-                method="POST",
-                headers={
-                    "Authorization": f"Bearer {self.token}",
-                    "Content-Type": "application/json",
-                    "User-Agent": f"glodrik.report/{PLUGIN_VERSION} ansible-core/{ANSIBLE_VERSION}",
-                },
-            )
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout, context=self.ssl) as r:  # noqa: S310
+                with open_url(
+                    self.url + path,
+                    data=data,
+                    method="POST",
+                    headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"},
+                    http_agent=f"glodrik.report/{PLUGIN_VERSION} ansible-core/{ANSIBLE_VERSION}",
+                    timeout=self.timeout,
+                    use_netrc=False,  # the token is the login, not ~/.netrc's
+                    **self.tls,
+                ) as r:
                     raw = r.read()
                     return json.loads(raw) if raw else {}
             except urllib.error.HTTPError as e:
@@ -209,7 +230,7 @@ class Sender(threading.Thread):
                 if e.code in PERMANENT:
                     raise _Stop(f"Glodrik answered {e.code}{f': {why}' if why else ''}") from None
                 self.problem = f"Glodrik answered {e.code}"
-            except (OSError, ValueError) as e:
+            except (OSError, ValueError, UrlError) as e:
                 self.problem = f"Glodrik can't be reached ({e})"
             if deadline is not None and time.monotonic() + wait > deadline:
                 raise _Stop(self.problem)
@@ -294,31 +315,9 @@ class CallbackModule(CallbackBase):
             )
             self.disabled = True
             return
-        if not self.get_option("validate_certs"):
-            self.ssl = ssl._create_unverified_context()  # noqa: S323 - asked for
-        else:
-            self.ssl = ssl.create_default_context(cafile=self.get_option("ca_file") or None)
+        self.tls = {"validate_certs": self.get_option("validate_certs"), "ca_path": self.get_option("ca_file") or None}
         self.timeout = self.get_option("timeout")
         self.flush_timeout = self.get_option("flush_timeout")
-
-    def _safe(name):  # noqa: N805 - a decorator in the class body
-        """Wraps a callback method: any error turns reporting off with a warning, the playbook goes on."""
-
-        def wrap(method):
-            def inner(self, *args, **kwargs):
-                if self.disabled:
-                    return None
-                try:
-                    return method(self, *args, **kwargs)
-                except Exception as e:  # noqa: BLE001 - reporting must never break the playbook
-                    self.disabled = True
-                    self._display.warning(f"glodrik.report: stopped reporting ({name}: {type(e).__name__}: {e})")
-                    return None
-
-            inner.__name__ = method.__name__
-            return inner
-
-        return wrap
 
     # --- events ------------------------------------------------------------------------------------------------
 
@@ -457,7 +456,7 @@ class CallbackModule(CallbackBase):
         git = _git(os.path.dirname(path))
         if git:
             start["git"] = git
-        self.sender = Sender(self.url, self.token, self.ssl, self.timeout, start)
+        self.sender = Sender(self.url, self.token, self.tls, self.timeout, start)
         self.sender.start()
         atexit.register(self._at_exit)
         self._emit("playbook_on_start", {**self._base(), "uuid": self.playbook_uuid})
@@ -499,7 +498,7 @@ class CallbackModule(CallbackBase):
 
     @_safe("ok")
     def v2_runner_on_ok(self, result):
-        _, _, raw = self._parts(result)
+        raw = self._parts(result)[2]
         self._result("runner_on_ok", result, "changed" if raw.get("changed") else "ok")
 
     @_safe("failed")
@@ -516,7 +515,7 @@ class CallbackModule(CallbackBase):
 
     @_safe("item ok")
     def v2_runner_item_on_ok(self, result):
-        _, _, raw = self._parts(result)
+        raw = self._parts(result)[2]
         self._result("runner_item_on_ok", result, "changed" if raw.get("changed") else "ok", item=True)
 
     @_safe("item failed")

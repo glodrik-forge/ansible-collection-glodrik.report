@@ -18,6 +18,12 @@ collections:
     type: url
 ```
 
+Your Glodrik serves the version it was tested with. To install a release of this repository instead:
+
+```sh
+ansible-galaxy collection install git+https://github.com/glodrik-forge/ansible-collection-glodrik.report.git,1.0.2
+```
+
 It needs ansible-core 2.15 or later and nothing else (only Python's standard library).
 
 ## Set up
@@ -65,3 +71,9 @@ A project's `ansible.cfg` can enable the plugin for the runs on your controllers
 ## It never breaks the playbook
 
 Events are buffered and sent in the background, in batches. If Glodrik is slow or down, the playbook runs on; requests are retried, and at the end it waits at most `flush_timeout` seconds, then warns that the run wasn't fully reported. A wrong token, or anything else Glodrik refuses for good, stops reporting with a warning. A run interrupted with Ctrl-C ends in Glodrik as an error right away; one whose controller vanishes ends after ten minutes without word.
+
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and releases, and [SECURITY.md](SECURITY.md) for reporting
+security problems. The collection is under the GNU General Public License, version 3 or later
+([LICENSE](LICENSE), `GPL-3.0-or-later`), as Ansible's plugins are.

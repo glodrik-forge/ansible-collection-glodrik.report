@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 René Koch
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The glodrik.report collection: reports playbook runs on other machines to Glodrik (docs: design/external-runs.md).
-# Glodrik's API serves it as a tarball: ansible-galaxy collection install <GLODRIK_URL>/api/external/collection
-# (the API reads only top-level keys and simple lists from this file).
+# Glodrik's API serves a pinned version as a tarball: ansible-galaxy collection install
+# <GLODRIK_URL>/api/external/collection. It reads only top-level keys and simple lists from this file, and skips
+# what build_ignore names, as ansible-galaxy collection build does.
 ---
 namespace: glodrik
 name: report
@@ -19,5 +20,24 @@ tags:
   - callback
   - reporting
 dependencies: {}
-repository: https://github.com/glodrik-forge/glodrik
+repository: https://github.com/glodrik-forge/ansible-collection-glodrik.report
+documentation: https://github.com/glodrik-forge/ansible-collection-glodrik.report#readme
+issues: https://github.com/glodrik-forge/ansible-collection-glodrik.report/issues
+homepage: https://glodrik.com
+build_ignore:
+  - .github
+  - .gitignore
+  - .gitleaks.toml
+  - .yamllint
+  - .ruff_cache
+  - .ansible
+  - LICENSES
+  - REUSE.toml
+  - renovate.json
+  - requirements-lint.in
+  - requirements-lint.txt
+  - ruff.toml
+  - changelogs/fragments
+  - tests/output
+  - '*.tar.gz'
 ...
