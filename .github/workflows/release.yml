@@ -1,8 +1,10 @@
 # SPDX-FileCopyrightText: 2026 René Koch
 # SPDX-License-Identifier: GPL-3.0-or-later
 ---
-# A release, run by hand with RELEASE_VERSION: writes the version and the changelog, commits and tags them,
-# builds the collection and makes the GitHub release with it.
+# A release, run by hand with RELEASE_VERSION: waits for an approval (environment "release"), writes the version and
+# the changelog, commits and tags them, builds the collection and makes the GitHub release with it.
+# The release commit goes to main with the environment's deploy key (secret DEPLOY_KEY), which main's ruleset lets
+# bypass the pull request and checks; the workflow's own token can't.
 name: Release
 run-name: Release ${{ inputs.RELEASE_VERSION }}
 
@@ -24,6 +26,7 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-26.04
+    environment: release
     timeout-minutes: 10
     permissions:
       contents: write
@@ -55,14 +58,24 @@ jobs:
           "$RUNNER_TEMP/lint/bin/pip" install --quiet --require-hashes -r requirements-lint.txt
           "$RUNNER_TEMP/lint/bin/antsibull-changelog" release --version="$RELEASE_VERSION"
       - name: Commit, tag and push
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
         run: |
+          test -n "$DEPLOY_KEY" || { echo "::error::The environment release lacks DEPLOY_KEY."; exit 1; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "Released version $RELEASE_VERSION"
           git tag "$RELEASE_VERSION"
-          git push --atomic "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" \
-          HEAD:refs/heads/main "refs/tags/$RELEASE_VERSION"
+          # GitHub's published host key (docs: "GitHub's SSH key fingerprints"), not whatever answers.
+          ssh="$RUNNER_TEMP/ssh"
+          mkdir -m 700 "$ssh"
+          (umask 077 && printf '%s\n' "$DEPLOY_KEY" > "$ssh/key")
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" \
+          > "$ssh/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $ssh/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$ssh/known_hosts"
+          git push --atomic "git@github.com:$GITHUB_REPOSITORY.git" HEAD:refs/heads/main "refs/tags/$RELEASE_VERSION"
+          rm -rf "$ssh"
       - name: Build the collection and make the release
         run: |
           "$RUNNER_TEMP/lint/bin/ansible-galaxy" collection build --output-path "$RUNNER_TEMP/dist"
