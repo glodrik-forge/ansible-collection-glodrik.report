@@ -1,6 +1,0 @@
-# SPDX-FileCopyrightText: 2026 René Koch
-# SPDX-License-Identifier: GPL-3.0-or-later
----
-minor_changes:
-  - The README explains how to report playbook results from an existing Ansible controller into Glodrik's job history.
-...

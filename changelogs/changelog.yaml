@@ -1,14 +1,31 @@
----
 ancestor: null
 releases:
   1.0.0:
     changes:
       major_changes:
-        - First version - reports ansible-playbook runs to Glodrik.
+      - First version - reports ansible-playbook runs to Glodrik.
     release_date: '2026-11-25'
   1.0.1:
     changes:
       bugfixes:
-        - Stays quiet inside Glodrik's own jobs.
-        - Works with ansible-core before and after 2.19.
+      - Stays quiet inside Glodrik's own jobs.
+      - Works with ansible-core before and after 2.19.
     release_date: '2026-11-25'
+  1.0.2:
+    changes:
+      bugfixes:
+      - report - the documentation of ``ca_file`` says what it does - the file is
+        trusted instead of the system's CAs, not besides them.
+      minor_changes:
+      - GitHub now offers issue forms for callback bugs, feature requests, questions,
+        and feedback.
+      - The README explains how to report playbook results from an existing Ansible
+        controller into Glodrik's job history.
+      - The collection has a repository of its own, github.com/glodrik-forge/ansible-collection-glodrik.report.
+      - report - sends its requests with Ansible's ``open_url``, as collections should;
+        ``~/.netrc`` isn't used.
+    fragments:
+    - issue-templates.yml
+    - own-repository.yml
+    - readme-callback.yml
+    release_date: '2026-12-07'

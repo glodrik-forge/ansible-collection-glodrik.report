@@ -92,7 +92,7 @@ from ansible.module_utils.urls import open_url
 from ansible.plugins.callback import CallbackBase
 from ansible.release import __version__ as ANSIBLE_VERSION
 
-PLUGIN_VERSION = "1.0.1"
+PLUGIN_VERSION = "1.0.2"
 CENSORED = "the output has been hidden due to the fact that 'no_log: true' was specified for this result"
 LEFT_OUT = ("invocation", "ansible_facts")  # module arguments and facts: variables, not results
 BATCH = 500
