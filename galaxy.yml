@@ -38,6 +38,7 @@ build_ignore:
   - requirements-lint.txt
   - ruff.toml
   - changelogs/fragments
+  - changelogs/.plugin-cache.yaml
   - tests/output
   - '*.tar.gz'
 ...
