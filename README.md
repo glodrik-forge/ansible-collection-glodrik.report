@@ -14,7 +14,7 @@ where it ran, and which tasks or hosts failed.
 
 | Plugin | Type | What it does |
 | --- | --- | --- |
-| [`glodrik.report.report`](plugins/callback/report.py) | Notification callback | Streams playbook events and results to Glodrik as the run progresses. |
+| [`glodrik.report.report`](https://github.com/glodrik-forge/ansible-collection-glodrik.report/blob/main/plugins/callback/report.py) | Notification callback | Streams playbook events and results to Glodrik as the run progresses. |
 
 **Requirements:** `ansible-core` 2.15 or later, a reachable Glodrik instance, and a team reporting token. There are no
 additional Python packages or Ansible collections to install.
@@ -37,11 +37,10 @@ collections:
     type: url
 ```
 
-To select a version from this repository, replace `<release-tag>` with a tag from
-[GitHub Releases](https://github.com/glodrik-forge/ansible-collection-glodrik.report/releases).
+You can also install it from [Ansible Galaxy](https://galaxy.ansible.com/ui/repo/published/glodrik/report/):
 
 ```sh
-ansible-galaxy collection install 'git+https://github.com/glodrik-forge/ansible-collection-glodrik.report.git,<release-tag>'
+ansible-galaxy collection install glodrik.report
 ```
 
 ## :rocket: Connect your Ansible setup
@@ -120,7 +119,11 @@ This collection is written with AI. Human authors decide what is built, and revi
 ## :handshake: Contributing and license
 
 Use the [issue chooser](https://github.com/glodrik-forge/ansible-collection-glodrik.report/issues/new/choose) to ask a
-question or report a callback problem. See [Contributing](CONTRIBUTING.md) to make changes, [Security](SECURITY.md)
-for private vulnerability reporting, and the [changelog](CHANGELOG.md) for release notes.
+question or report a callback problem. See
+[Contributing](https://github.com/glodrik-forge/ansible-collection-glodrik.report/blob/main/CONTRIBUTING.md) to make
+changes, [Security](https://github.com/glodrik-forge/ansible-collection-glodrik.report/blob/main/SECURITY.md) for private
+vulnerability reporting, and the
+[changelog](https://github.com/glodrik-forge/ansible-collection-glodrik.report/blob/main/CHANGELOG.md) for release notes.
 
-This collection is licensed under the [GNU General Public License v3.0 or later](LICENSE).
+This collection is licensed under the
+[GNU General Public License v3.0 or later](https://github.com/glodrik-forge/ansible-collection-glodrik.report/blob/main/LICENSE).
